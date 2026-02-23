@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+        
+        /* El contenedor que carga la web original */
+        #tv-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Estilo para el resaltado del canal seleccionado (el que verás con el control) */
+        .selector-foco {
+            position: absolute;
+            border: 5px solid #00ff00; /* Color verde chillón para que se vea bien */
+            box-shadow: 0 0 15px #00ff00;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.2s ease-in-out; /* Movimiento suave entre canales */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="indicador" class="selector-foco"></div>
+
+    <iframe 
+        src="https://www.tvporinternet2.com" 
+        id="tv-frame"
+        sandbox="allow-forms allow-scripts allow-same-origin">
+    </iframe>
+
+    <script>
+        // Lógica para el TV Box (1GB RAM)
+        let indiceActual = 0;
+        let botonesCanales = [];
+
+        function actualizarFoco() {
+            const frame = document.getElementById('tv-frame');
+            // Intentamos buscar los elementos que parecen canales en esa web
+            // Normalmente son etiquetas <a> o <div> con ciertas clases
+            const canales = frame.contentWindow.document.querySelectorAll('a[href*="ver-canal"], .elementor-column');
+            
+            if (canales.length > 0) {
+                const rect = canales[indiceActual].getBoundingClientRect();
+                const indicador = document.getElementById('indicador');
+                
+                indicador.style.width = rect.width + "px";
+                indicador.style.height = rect.height + "px";
+                indicador.style.top = rect.top + "px";
+                indicador.style.left = rect.left + "px";
+                
+                canales[indiceActual].focus();
+            }
+        }
+
+        // Escuchar las flechas del control remoto
+        document.addEventListener('keydown', (e) => {
+            if (e.keyCode === 39) { // Derecha
+                indiceActual++;
+                actualizarFoco();
+            } else if (e.keyCode === 37) { // Izquierda
+                indiceActual--;
+                actualizarFoco();
+            } else if (e.keyCode === 13) { // Botón OK (Enter)
+                const frame = document.getElementById('tv-frame');
+                const canales = frame.contentWindow.document.querySelectorAll('a[href*="ver-canal"]');
+                canales[indiceActual].click();
+            }
+        });
+
+        // Iniciar cuando la web cargue
+        document.getElementById('tv-frame').onload = actualizarFoco;
+    </script>
+</body>
+</html>
