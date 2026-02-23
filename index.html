@@ -2,72 +2,60 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Interfaz TV Box</title>
     <style>
-        /* Fondo negro para ahorrar recursos */
-        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; }
+        /* Estilo ultra-ligero para 1GB de RAM */
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; font-family: sans-serif; }
         
-        /* El "Escudo": Bloquea anuncios y limpia la vista */
-        #tv-frame {
-            width: 100%;
-            height: 100vh;
-            border: none;
-            /* Aquí podemos hacer zoom para ocultar banners laterales si es necesario */
-        }
-
-        /* Capa invisible para el Control Remoto */
-        .grid-navegacion {
+        /* Capa de botones para el Control Remoto */
+        .grid-canales {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
             display: grid;
-            grid-template-columns: repeat(4, 1fr); /* 4 canales por fila */
-            grid-template-rows: repeat(4, 1fr);
+            grid-template-columns: repeat(4, 1fr); /* 4 columnas */
+            grid-template-rows: repeat(2, 1fr);    /* 2 filas */
+            gap: 15px;
+            padding: 20px;
+            box-sizing: border-box;
             z-index: 100;
+            background: rgba(0,0,0,0.4); /* Sombra para ver mejor los botones */
         }
 
-        /* Botones transparentes que capturan el foco */
-        .boton-canal {
-            background: rgba(255, 255, 255, 0);
-            border: 5px solid transparent;
+        .boton {
+            background: rgba(255, 255, 255, 0.1);
+            border: 4px solid transparent;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             transition: 0.2s;
         }
 
-        /* Lo que verás cuando muevas las flechas del control */
-        .boton-canal:focus {
-            border-color: #00ff00; /* Recuadro verde */
-            background: rgba(0, 255, 0, 0.1);
+        /* Efecto cuando pasas con las flechas del control */
+        .boton:focus {
+            border-color: #00ff00;
+            background: rgba(0, 255, 0, 0.2);
+            transform: scale(1.05);
             outline: none;
         }
+
+        /* El visor de la web original (con escudo anti-publicidad) */
+        #visor {
+            width: 100%;
+            height: 100vh;
+            border: none;
+        }
+
+        /* Ocultar la capa de botones cuando el video ya esté cargado (opcional) */
+        .oculto { display: none; }
     </style>
 </head>
 <body>
 
-    <div class="grid-navegacion">
-        <button class="boton-canal" id="c1"></button>
-        <button class="boton-canal" id="c2"></button>
-        <button class="boton-canal" id="c3"></button>
-        <button class="boton-canal" id="c4"></button>
-        </div>
-
-    <iframe 
-        id="tv-frame"
-        src="https://www.tvporinternet2.com" 
-        sandbox="allow-forms allow-scripts allow-same-origin">
-    </iframe>
-
-    <script>
-        // Al cargar, ponemos el foco en el primer canal
-        window.onload = () => {
-            document.getElementById('c1').focus();
-        };
-
-        // Escuchar el botón OK del control remoto
-        document.querySelectorAll('.boton-canal').forEach(boton => {
-            boton.addEventListener('click', () => {
-                alert("Has seleccionado un canal. La web original cargará el video abajo.");
-                // Aquí el código para que el clic "atraviese" la capa
-            });
-        });
-    </script>
-</body>
-</html>
+    <div class="grid-canales" id="menu">
+        <button class="boton" id="b1" onclick="cargar
